@@ -1,0 +1,19 @@
+# System files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Code editor
+.vscode/
+.idea/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Dependencies
+/vendor/
