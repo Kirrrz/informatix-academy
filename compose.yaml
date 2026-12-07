@@ -1,0 +1,57 @@
+
+services:
+  # Container untuk aplikasi PHP
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: informatix-app
+
+    ports:
+      - "8080:80"
+
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:?Buat file .env terlebih dahulu}
+      DB_USER: ${DB_USER:?Buat file .env terlebih dahulu}
+      DB_PASSWORD: ${DB_PASSWORD:?Buat file .env terlebih dahulu}
+
+    volumes:
+      - ./:/var/www/html
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+  # Container untuk database MariaDB
+  db:
+    image: mariadb:10.11
+
+    container_name: informatix-db
+
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:?Buat file .env terlebih dahulu}
+      MARIADB_USER: ${DB_USER:?Buat file .env terlebih dahulu}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Buat file .env terlebih dahulu}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Buat file .env terlebih dahulu}
+
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/informatix-academy-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    restart: unless-stopped
+
+# Penyimpanan permanen database
+volumes:
+  db_data:
